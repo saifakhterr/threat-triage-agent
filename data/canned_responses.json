@@ -1,0 +1,86 @@
+{
+  "SID_00001": {
+    "tool_input": {
+      "confidence": 78,
+      "justification": "The session presents a moderate ip_reputation_score (0.6068) but does not cross the high-risk threshold. Encryption is in use (DES, though weak, is not unencrypted). The failed_login_ratio is 0.25 (1 failure out of 4 attempts), which is not excessive and consistent with a normal mistype. unusual_time_access is False, and no risk flags were raised by the derived signals. The combination of signals does not indicate a credible attack pattern."
+    },
+    "tool_name": "auto_close"
+  },
+  "SID_00002": {
+    "tool_input": {
+      "confidence": 91,
+      "justification": "All risk signals for SID_00002 are benign: the IP reputation score is low (0.3016, well below concerning thresholds), there are zero failed logins across 3 attempts (0.00 failed_login_ratio), the session uses encryption (DES, so unencrypted=False), access occurred at a normal time (unusual_time_access=False), and no risk flags were raised. While DES is a weak cipher, no other corroborating signals suggest malicious intent. The overall profile is consistent with a routine, legitimate session."
+    },
+    "tool_name": "auto_close"
+  },
+  "SID_00003": {
+    "tool_input": {
+      "confidence": 78,
+      "justification": "This session presents multiple compounding risk signals. The IP reputation score of 0.7392 is well above acceptable thresholds, indicating a known or suspected malicious source. The failed login ratio of 0.67 (2/3 attempts failed) is high and triggers the excessive_failed_logins flag, strongly suggesting a credential brute-force or stuffing attempt. While encryption is technically in use, DES is a cryptographically broken cipher and offers little real protection. Although unusual_time_access is False (reducing some risk), the convergence of a high-reputation-risk IP, excessive failed logins, and weak encryption warrants immediate human analyst review.",
+      "key_indicators": [
+        "ip_reputation_score of 0.7392 (high_ip_reputation_risk: True)",
+        "failed_login_ratio of 0.67 (2 out of 3 attempts failed, excessive_failed_logins: True)",
+        "Weak encryption (DES) used rather than modern standards",
+        "Combination of high IP reputation risk and excessive failed logins flagged in risk_flags"
+      ],
+      "severity": "high"
+    },
+    "tool_name": "escalate"
+  },
+  "SID_00004": {
+    "tool_input": {
+      "confidence": 88,
+      "justification": "All risk signals are benign: the IP reputation score is very low (0.1233), there are zero failed logins out of 4 attempts (0.00 ratio), encryption is in use (DES), access is at a normal time, and no risk flags were raised. While DES is a weak cipher and the browser type is unknown, these minor concerns are insufficient to elevate this session given the otherwise clean profile."
+    },
+    "tool_name": "auto_close"
+  },
+  "SID_00005": {
+    "tool_input": {
+      "confidence": 95,
+      "justification": "All risk signals for session SID_00005 are benign. The IP reputation score is very low (0.0549, high_ip_reputation_risk: False), the session uses AES encryption (unencrypted: False), the failed login ratio is modest at 0.20 with only 1 failure out of 5 attempts (excessive_failed_logins: False), access occurred during normal hours (unusual_time_access: False), and no risk flags were raised. There is no combination of signals indicating malicious intent."
+    },
+    "tool_name": "auto_close"
+  },
+  "SID_00006": {
+    "tool_input": {
+      "confidence": 74,
+      "justification": "Session SID_00006 presents a mixed but overall low-risk profile. While unusual_time_access is flagged, all other signals are moderate or benign: the IP reputation score is 0.4225 (high_ip_reputation_risk: False), encryption is active (AES), the failed_login_ratio of 0.40 stems from only 2/5 failed logins (not flagged as excessive), and the session duration and packet size are unremarkable. No single high-severity indicator is present, and the combination of encrypted traffic, non-high IP risk, and non-excessive failed logins does not meet the threshold for escalation or quarantine. The unusual access time alone is insufficient to warrant further action."
+    },
+    "tool_name": "auto_close"
+  },
+  "SID_00007": {
+    "tool_input": {
+      "confidence": 88,
+      "justification": "Session SID_00007 presents a low-risk profile across all key signals. The IP reputation score of 0.4138 is moderate and does not trigger the high_ip_reputation_risk flag. Encryption is in use (AES), so the session is not unencrypted. The failed_login_ratio of 0.25 (1 failure out of 4 attempts) is within acceptable bounds and does not trigger the excessive_failed_logins flag. Unusual time access is False. No risk flags were raised. The combination of these signals is consistent with normal user activity (e.g., a single mistyped password), not an attack pattern."
+    },
+    "tool_name": "auto_close"
+  },
+  "SID_00008": {
+    "tool_input": {
+      "confidence": 82,
+      "justification": "This session presents a high-risk combination of signals warranting immediate analyst review. The failed_login_ratio is 1.00 \u2014 every single login attempt (3/3) failed \u2014 which strongly indicates a brute-force or credential-stuffing attack pattern. The session lasted only 12.60 seconds, suggesting automated/rapid-fire attempts rather than a legitimate user struggling with their password. This is compounded by unusual_time_access, indicating activity outside normal operational hours. While the ip_reputation_score is low (0.0977, not flagged as high-risk) and DES encryption is in use (not unencrypted), the combination of a 100% failed login rate, excessive failed logins, and off-hours access is a strong indicator of malicious authentication activity. The low IP reputation score may simply indicate an uncategorized or newly provisioned attack source.",
+      "key_indicators": [
+        "failed_login_ratio: 1.00 (3 out of 3 login attempts failed)",
+        "excessive_failed_logins: True",
+        "unusual_time_access: True",
+        "session_duration of only 12.60 seconds despite 3 failed logins (rapid-fire attempts)"
+      ],
+      "severity": "high"
+    },
+    "tool_name": "escalate"
+  },
+  "SID_00009": {
+    "tool_input": {
+      "confidence": 72,
+      "justification": "The session presents a limited risk profile overall. The IP reputation score is low (0.2946, below the high-risk threshold), there are zero failed logins out of 2 attempts (0.00 failed_login_ratio), and the browser is a standard Chrome client. While two risk flags are present \u2014 unencrypted session and unusual time access \u2014 neither is individually alarming, and in combination they don't constitute strong attack indicators without corroborating signals such as high IP reputation, excessive failed logins, or anomalous packet behavior. The session duration and packet size appear normal. This is most likely a legitimate but off-hours, unencrypted access session."
+    },
+    "tool_name": "auto_close"
+  },
+  "SID_00010": {
+    "tool_input": {
+      "confidence": 82,
+      "justification": "The session presents a low overall risk profile. The IP reputation score is moderate at 0.4241 but does not cross the high-risk threshold. The failed login ratio is low at 0.17 (1 failure out of 6 attempts), which is not excessive and consistent with a normal user mistake. Access occurred at a normal time (unusual_time_access: False). The only risk flag is an unencrypted session, which while not ideal, is insufficient on its own to indicate an attack \u2014 especially given the absence of other corroborating signals such as high IP reputation risk, excessive failed logins, or unusual access timing."
+    },
+    "tool_name": "auto_close"
+  }
+}
