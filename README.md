@@ -124,9 +124,13 @@ triage-agent --limit 50 --record
 triage-agent --all --offline
 ```
 
-Output: a console summary plus a JSON report at `reports/summary.json`
-(confusion matrix, agreement %, abstention rate, and the session IDs behind
-every false positive/negative for follow-up).
+Output, on every run:
+
+- A console summary (confusion matrix, agreement %, abstention rate)
+- `reports/summary.json` — the same data, machine-readable
+- `reports/summary.md` — a plain Markdown report (renders natively on GitHub):
+  aggregate stats, a confusion matrix table, and a session-by-session table
+  with each decision, confidence, and a justification excerpt
 
 ## Testing
 

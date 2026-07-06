@@ -1,7 +1,14 @@
+import re
 from pathlib import Path
 
 from triage_agent.models import Decision, FlowRecord
-from triage_agent.report import build_incident_reports, save_summary_json, summarize
+from triage_agent.report import (
+    build_incident_reports,
+    render_markdown_report,
+    save_markdown_report,
+    save_summary_json,
+    summarize,
+)
 
 
 def _make_record(session_id: str, attack_detected: int) -> FlowRecord:
@@ -92,3 +99,59 @@ def test_save_summary_json(tmp_path: Path) -> None:
 
     assert out_path.exists()
     assert "agreement_pct" in out_path.read_text(encoding="utf-8")
+
+
+def test_render_markdown_report_contains_summary_and_session_table() -> None:
+    records = [
+        _make_record("S1", attack_detected=1),
+        _make_record("S2", attack_detected=0),
+    ]
+    decisions = [
+        _make_decision("S1", "escalate"),
+        _make_decision("S2", "auto_close"),
+    ]
+    reports = build_incident_reports(decisions, records)
+    summary = summarize(reports)
+
+    markdown = render_markdown_report(summary, reports)
+
+    assert markdown.startswith("# Triage Agent Report")
+    assert "## Summary" in markdown
+    assert "## Confusion matrix" in markdown
+    assert "## Session detail" in markdown
+    assert "| S1 | Attack | escalate | 80 | test |" in markdown
+    assert "| S2 | Benign | auto_close | 80 | test |" in markdown
+
+
+def test_render_markdown_report_escapes_pipes_and_truncates_long_justification() -> None:
+    long_text = "risk factor | " * 20
+    decision = Decision(
+        session_id="S1",
+        tool_name="auto_close",
+        confidence=50,
+        justification=long_text,
+        raw_tool_input={"confidence": 50, "justification": long_text},
+    )
+    records = [_make_record("S1", attack_detected=0)]
+    reports = build_incident_reports([decision], records)
+    summary = summarize(reports)
+
+    markdown = render_markdown_report(summary, reports)
+    table_line = next(line for line in markdown.splitlines() if line.startswith("| S1"))
+
+    unescaped_pipes = re.findall(r"(?<!\\)\|", table_line)
+    assert len(unescaped_pipes) == 6  # exactly 5 columns; every "|" from the justification text is escaped
+    assert "…" in table_line
+
+
+def test_save_markdown_report(tmp_path: Path) -> None:
+    records = [_make_record("S1", attack_detected=1)]
+    decisions = [_make_decision("S1", "escalate")]
+    reports = build_incident_reports(decisions, records)
+    summary = summarize(reports)
+
+    out_path = tmp_path / "reports" / "summary.md"
+    save_markdown_report(summary, reports, out_path)
+
+    assert out_path.exists()
+    assert out_path.read_text(encoding="utf-8").startswith("# Triage Agent Report")

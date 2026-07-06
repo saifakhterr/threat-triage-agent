@@ -11,13 +11,20 @@ from triage_agent.agent import AgentConfig, AgentError, TriageAgent
 from triage_agent.canned import DEFAULT_CANNED_RESPONSES_PATH
 from triage_agent.enrich import enrich_records
 from triage_agent.ingest import load_flow_records
-from triage_agent.report import build_incident_reports, format_summary, save_summary_json, summarize
+from triage_agent.report import (
+    build_incident_reports,
+    format_summary,
+    save_markdown_report,
+    save_summary_json,
+    summarize,
+)
 
 app = typer.Typer(add_completion=False)
 
 DEFAULT_DEMO_LIMIT = 50
 DEFAULT_CSV_PATH = Path("cybersecurity_intrusion_data.csv")
 DEFAULT_REPORT_PATH = Path("reports/summary.json")
+DEFAULT_MARKDOWN_REPORT_PATH = Path("reports/summary.md")
 
 
 @app.command()
@@ -41,6 +48,9 @@ def run(
     output: Annotated[Path, typer.Option("--output", help="Where to save the JSON report summary")] = (
         DEFAULT_REPORT_PATH
     ),
+    markdown_output: Annotated[
+        Path, typer.Option("--markdown-output", help="Where to save the Markdown report")
+    ] = DEFAULT_MARKDOWN_REPORT_PATH,
 ) -> None:
     """Ingest flow records, run the triage agent over them, and report accuracy against ground truth."""
     effective_limit = None if all_records else limit
@@ -84,7 +94,8 @@ def run(
 
     typer.echo(format_summary(summary))
     save_summary_json(summary, output)
-    typer.echo(f"\nFull report saved to {output}")
+    save_markdown_report(summary, reports, markdown_output)
+    typer.echo(f"\nFull report saved to {output} and {markdown_output}")
 
 
 def main() -> None:

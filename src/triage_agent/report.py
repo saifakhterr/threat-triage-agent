@@ -154,3 +154,62 @@ def format_summary(summary: ReportSummary) -> str:
 def save_summary_json(summary: ReportSummary, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(summary.to_dict(), indent=2), encoding="utf-8")
+
+
+_JUSTIFICATION_EXCERPT_LENGTH = 140
+
+
+def _excerpt(text: str, max_length: int = _JUSTIFICATION_EXCERPT_LENGTH) -> str:
+    text = " ".join(text.split())
+    if len(text) <= max_length:
+        return text
+    return text[: max_length - 1].rstrip() + "…"
+
+
+def _escape_pipe(text: str) -> str:
+    return text.replace("|", "\\|")
+
+
+def render_markdown_report(summary: ReportSummary, reports: list[IncidentReport]) -> str:
+    """Render a plain, readable Markdown report: aggregate stats plus a per-session table."""
+    c = summary.confusion
+    lines = [
+        "# Triage Agent Report",
+        "",
+        "## Summary",
+        "",
+        f"- Total records: {summary.total_records}",
+        f"- Committal decisions: {summary.committal_count}",
+        f"- Abstentions (deferred): {summary.abstention_count} ({summary.abstention_rate_pct:.1f}%)",
+        f"- Agreement, over committal decisions only: {c.agreement_pct:.1f}%",
+        "",
+        "## Confusion matrix",
+        "",
+        "Committal decisions only (abstentions excluded).",
+        "",
+        "| | Predicted attack | Predicted benign |",
+        "|---|---|---|",
+        f"| Actual attack | {c.true_positives} (true positive) | {c.false_negatives} (false negative) |",
+        f"| Actual benign | {c.false_positives} (false positive) | {c.true_negatives} (true negative) |",
+        "",
+        "## Session detail",
+        "",
+        "| Session | Ground truth | Decision | Confidence | Justification |",
+        "|---|---|---|---|---|",
+    ]
+
+    for report in reports:
+        ground_truth = "Attack" if report.actual_attack else "Benign"
+        justification = _escape_pipe(_excerpt(report.decision.justification))
+        lines.append(
+            f"| {report.session_id} | {ground_truth} | {report.decision.tool_name} "
+            f"| {report.decision.confidence} | {justification} |"
+        )
+
+    lines.append("")
+    return "\n".join(lines)
+
+
+def save_markdown_report(summary: ReportSummary, reports: list[IncidentReport], path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(render_markdown_report(summary, reports), encoding="utf-8")

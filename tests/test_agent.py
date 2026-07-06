@@ -85,6 +85,9 @@ def test_online_agent_requires_api_key() -> None:
 
 
 def test_agent_config_default_model_from_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    # load_dotenv() walks up from the caller's directory looking for a .env file, ignoring cwd,
+    # so it would otherwise pick up this repo's real .env -- stub it out to isolate the test.
+    monkeypatch.setattr("triage_agent.agent.load_dotenv", lambda: None)
     monkeypatch.delenv("ANTHROPIC_MODEL", raising=False)
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.chdir(tmp_path)
